@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Log;
 
 class CandidateRegistrationController extends Controller
 {
+    public function create(){
+        return view('candidate-registration-form');
+    }
     public function store(Request $request)
     {
         $validatedRequest = request()->validate([
@@ -20,13 +23,10 @@ class CandidateRegistrationController extends Controller
             'constituency' => 'string|max:255 ',
             'address' => 'string|max:255',
         ]);
-
-        Log::info('Validated is ',['Validated  ' => $validatedRequest]);
-
         $candidateRegistration = new CandidateRegistration;
         $candidateRegistration->create($validatedRequest);
 
-        return redirect('/dashboard');
+        return redirect('/home');
     }
 
 }

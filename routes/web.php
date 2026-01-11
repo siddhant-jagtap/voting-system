@@ -2,15 +2,35 @@
 
 use App\Http\Controllers\CandidateRegistrationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ElectionController;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
 
-Route::middleware
+Route::middleware(['auth:sanctum',])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+    Route::view('/welcome', 'components.welcome')->middleware(['auth', 'verified']);
+
+    Route::get('/email/verify', function () {
+        return view('verification.notice');
+    })->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect('/dashboard');
+    })->middleware(['signed'])->name('verification.verify');
+
+    Route::view('/createElection', 'components.create-election')->can('admin');
+    Route::post('/createElection', [ElectionController::class, 'store']);
+});
+
+Route::view('/home', 'home');
 Route::view('/', 'home');
-Route::get('/dashboard', [DashboardController::class, 'index']);
-Route::view('/welcome', 'components.welcome');
+
+
 
 Route::prefix('auth')->group(function () {
     Route::get('/signup', [RegisteredUserController::class, 'create']);
@@ -22,7 +42,5 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::post('/candidateRegistration', [CandidateRegistrationController::class, 'store']);
+Route::get('/candidateRegistration', [CandidateRegistrationController::class, 'create']);
 
-Route::get('/candidate-registration', function () {
-    return view('candidate-registration-form');
-});

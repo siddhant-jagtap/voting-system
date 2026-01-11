@@ -31,11 +31,7 @@ class SessionController extends Controller
     }
 
     public function destroy(){
-
-//        dd('Log out the user');
-
         Auth::logout();
-
-        return redirect('/');
+        return redirect('/auth/login');
     }
 }

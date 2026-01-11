@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 
 class RegisteredUserController extends Controller
@@ -15,7 +17,6 @@ class RegisteredUserController extends Controller
 
     public function store(){
 
-        //validate the user
         $att = request()->validate([
             'first_name' => ['required'],
             'last_name' => ['required'],
@@ -27,6 +28,8 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect('/welcome');
+        event(new Registered($user));
+
+        return redirect('/email/verify');
     }
 }
